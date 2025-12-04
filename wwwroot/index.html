@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobTracker - Håll koll på dina ansökningar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .hero-section {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            opacity: 0.9;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .recommendations-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .recommendation-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .recommendations-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .sort-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .sort-btn {
+            padding: 6px 12px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .sort-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .sort-btn:hover {
+            border-color: #667eea;
+        }
+
+        .jobs-container {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .jobs-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .jobs-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .job-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .job-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .job-company {
+            font-weight: 700;
+            font-size: 16px;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+
+        .job-role {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .job-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .job-source {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .job-link {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .job-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .content-area {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 25px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 14px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary, .btn-danger {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .application-item {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .application-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .application-company {
+            font-weight: 700;
+            font-size: 18px;
+            color: #1e293b;
+        }
+
+        .application-role {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-sent { background: #dbeafe; color: #1e40af; }
+        .status-interview { background: #fef3c7; color: #92400e; }
+        .status-rejected { background: #fee2e2; color: #991b1b; }
+        .status-offer { background: #d1fae5; color: #065f46; }
+
+        .application-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        .application-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-section">
+        <h1 class="hero-title">🎯 JobTracker</h1>
+        <p class="hero-subtitle">Håll koll på alla dina jobbansökningar</p>
+    </div>
+
+    <div class="main-container">
+        <aside class="recommendations-sidebar">
+            <div class="recommendation-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 class="recommendations-title" style="margin-bottom: 0;">📍 Jobb i Dalarna (<span id="dalarna-count">0</span>)</h3>
+                    <button onclick="refreshJobs()" style="padding: 6px 12px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">🔄 Uppdatera</button>
+                </div>
+                <div class="sort-controls">
+                    <button class="sort-btn active" onclick="sortJobs('dalarna', 'company')">Företag</button>
+                    <button class="sort-btn" onclick="sortJobs('dalarna', 'role')">Roll</button>
+                    <button class="sort-btn" onclick="sortJobs('dalarna', 'location')">Plats</button>
+                </div>
+                <div id="dalarna-jobs" class="jobs-container"><div class="loading">Laddar...</div></div>
+            </div>
+
+            <div class="recommendation-section">
+                <h3 class="recommendations-title">🌍 Remote Jobb Sverige (<span id="remote-count">0</span>)</h3>
+                <div class="sort-controls">
+                    <button class="sort-btn active" onclick="sortJobs('remote', 'company')">Företag</button>
+                    <button class="sort-btn" onclick="sortJobs('remote', 'role')">Roll</button>
+                </div>
+                <div id="remote-jobs" class="jobs-container"><div class="loading">Laddar...</div></div>
+            </div>
+        </aside>
+
+        <main class="content-area">
+            <div id="alert-container"></div>
+
+            <section class="section-card">
+                <h2 class="section-title">➕ Lägg till ny ansökan</h2>
+                <form id="application-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Företag *</label>
+                            <input type="text" id="companyName" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Roll *</label>
+                            <input type="text" id="roleTitle" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Källa</label>
+                            <input type="text" id="source" class="form-input" value="LinkedIn">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status *</label>
+                            <select id="status" class="form-select" required>
+                                <option value="0">Skickad</option>
+                                <option value="1">Intervju</option>
+                                <option value="2">Avslag</option>
+                                <option value="3">Erbjudande</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Lägg till ansökan</button>
+                </form>
+            </section>
+
+            <section class="section-card">
+                <h2 class="section-title">📊 Statistik</h2>
+                <div id="stats-container" class="stats-grid">
+                    <div class="loading">Laddar...</div>
+                </div>
+            </section>
+
+            <section class="section-card">
+                <h2 class="section-title">📋 Mina ansökningar</h2>
+                <div id="applications-list">
+                    <div class="loading">Laddar...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5121/api';
+        
+        let allDalarnaJobs = [];
+        let allRemoteJobs = [];
+        let currentDalarnaSort = 'company';
+        let currentRemoteSort = 'company';
+
+        // Fungerande länkar - blandning av sökresultat från Platsbanken, Indeed och LinkedIn
+        async function loadRecommendations() {
+            try {
+                // Hämta live-jobb från vårt API som använder Platsbanken med högre limits
+                const [dalarnaResponse, remoteResponse] = await Promise.all([
+                    fetch(`${API_BASE}/jobsearch/dalarna?keywords=utvecklare&limit=50`),
+                    fetch(`${API_BASE}/jobsearch/remote?keywords=developer&limit=50`)
+                ]);
+
+                if (dalarnaResponse.ok && remoteResponse.ok) {
+                    allDalarnaJobs = await dalarnaResponse.json();
+                    allRemoteJobs = await remoteResponse.json();
+                    
+                    console.log(`Loaded ${allDalarnaJobs.length} Dalarna jobs and ${allRemoteJobs.length} remote jobs`);
+                } else {
+                    console.warn('API failed, using static jobs');
+                    // Fallback till statiska jobb om API:et inte svarar
+                    loadStaticJobs();
+                }
+            } catch (error) {
+                console.error('Error loading live jobs:', error);
+                // Fallback till statiska jobb
+                loadStaticJobs();
+            }
+
+            renderJobs('dalarna', allDalarnaJobs);
+            renderJobs('remote', allRemoteJobs);
+        }
+
+        function loadStaticJobs() {
+            // Dalarna jobb - använder sökresultat som faktiskt fungerar
+            allDalarnaJobs = [
+                // Platsbanken - Dalarna län (3:cpya_jJg_pGp)
+                { company: 'Borlänge Kommun', role: 'Systemutvecklare', location: 'Borlänge', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=systemutvecklare&l=3%3AcpyA_jJg_pGp', source: 'Platsbanken', jobId: 'pb-borlange-1' },
+                { company: 'Falun Kommun', role: 'IT-utvecklare', location: 'Falun', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=IT-utvecklare&l=3%3AcpyA_jJg_pGp', source: 'Platsbanken', jobId: 'pb-falun-1' },
+                { company: 'Region Dalarna', role: 'Webbutvecklare', location: 'Falun', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=webbutvecklare&l=3%3AcpyA_jJg_pGp', source: 'Platsbanken', jobId: 'pb-region-1' },
+                { company: 'Ludvika Kommun', role: 'Apputvecklare', location: 'Ludvika', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=apputvecklare&l=3%3AcpyA_jJg_pGp', source: 'Platsbanken', jobId: 'pb-ludvika-1' },
+                { company: 'Avesta Kommun', role: 'Digitaliseringsutvecklare', location: 'Avesta', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=digital&l=3%3AcpyA_jJg_pGp', source: 'Platsbanken', jobId: 'pb-avesta-1' },
+                
+                // Indeed - Dalarna
+                { company: 'Sogeti', role: 'Systemutvecklare', location: 'Borlänge', url: 'https://se.indeed.com/jobs?q=systemutvecklare&l=Borl%C3%A4nge', source: 'Indeed', jobId: 'indeed-sogeti-1' },
+                { company: 'CGI', role: 'Java Utvecklare', location: 'Borlänge', url: 'https://se.indeed.com/jobs?q=java+utvecklare&l=Borl%C3%A4nge', source: 'Indeed', jobId: 'indeed-cgi-1' },
+                { company: 'Knowit', role: 'Frontend Developer', location: 'Falun', url: 'https://se.indeed.com/jobs?q=frontend+developer&l=Falun', source: 'Indeed', jobId: 'indeed-knowit-1' },
+                { company: 'Sweco', role: 'BIM-utvecklare', location: 'Borlänge', url: 'https://se.indeed.com/jobs?q=BIM+utvecklare&l=Borl%C3%A4nge', source: 'Indeed', jobId: 'indeed-sweco-1' },
+                { company: 'Academic Work', role: 'Junior Developer', location: 'Borlänge', url: 'https://se.indeed.com/jobs?q=junior+developer&l=Borl%C3%A4nge', source: 'Indeed', jobId: 'indeed-aw-1' },
+                
+                // LinkedIn - Dalarna
+                { company: 'ABB', role: 'Software Engineer', location: 'Ludvika', url: 'https://www.linkedin.com/jobs/search/?keywords=software%20engineer&location=Ludvika%2C%20Sweden', source: 'LinkedIn', jobId: 'linkedin-abb-1' },
+                { company: 'Hitachi Energy', role: 'Embedded Developer', location: 'Ludvika', url: 'https://www.linkedin.com/jobs/search/?keywords=embedded%20developer&location=Ludvika%2C%20Sweden', source: 'LinkedIn', jobId: 'linkedin-hitachi-1' },
+                { company: 'Ericsson', role: 'C++ Developer', location: 'Borlänge', url: 'https://www.linkedin.com/jobs/search/?keywords=c%2B%2B%20developer&location=Borl%C3%A4nge%2C%20Sweden', source: 'LinkedIn', jobId: 'linkedin-ericsson-1' },
+                { company: 'Accenture', role: 'Cloud Engineer', location: 'Falun', url: 'https://www.linkedin.com/jobs/search/?keywords=cloud%20engineer&location=Falun%2C%20Sweden', source: 'LinkedIn', jobId: 'linkedin-accenture-1' },
+                { company: 'TietoEVRY', role: 'DevOps Engineer', location: 'Borlänge', url: 'https://www.linkedin.com/jobs/search/?keywords=devops%20engineer&location=Borl%C3%A4nge%2C%20Sweden', source: 'LinkedIn', jobId: 'linkedin-tieto-1' },
+                
+                // Platsbanken - fler roller
+                { company: 'Dalarna Science Park', role: 'Backend Developer', location: 'Borlänge', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=backend+developer&l=3%3AcpyA_jJg_pGp', source: 'Platsbanken', jobId: 'pb-dsp-1' },
+                { company: 'Stora Enso', role: 'Fullstack Developer', location: 'Falun', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=fullstack&l=3%3AcpyA_jJg_pGp', source: 'Platsbanken', jobId: 'pb-storaenso-1' },
+                { company: 'Teleperformance', role: 'IT-tekniker', location: 'Falun', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=IT-tekniker&l=3%3AcpyA_jJg_pGp', source: 'Platsbanken', jobId: 'pb-tp-1' },
+                { company: 'Manpower', role: '.NET Developer', location: 'Borlänge', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=.net+developer&l=3%3AcpyA_jJg_pGp', source: 'Platsbanken', jobId: 'pb-manpower-1' },
+                { company: 'Randstad', role: 'Python Developer', location: 'Falun', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=python&l=3%3AcpyA_jJg_pGp', source: 'Platsbanken', jobId: 'pb-randstad-1' }
+            ];
+
+            // Remote jobb i Sverige - använder fungerande sökresultat
+            allRemoteJobs = [
+                // LinkedIn - Remote Sverige
+                { company: 'Spotify', role: 'Backend Engineer', url: 'https://www.linkedin.com/jobs/search/?keywords=backend%20engineer%20spotify&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-spotify-1' },
+                { company: 'Klarna', role: 'Full Stack Engineer', url: 'https://www.linkedin.com/jobs/search/?keywords=full%20stack%20engineer%20klarna&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-klarna-1' },
+                { company: 'King', role: 'Game Developer', url: 'https://www.linkedin.com/jobs/search/?keywords=game%20developer%20king&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-king-1' },
+                { company: 'Mojang Studios', role: 'Java Developer', url: 'https://www.linkedin.com/jobs/search/?keywords=java%20developer%20mojang&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-mojang-1' },
+                { company: 'Ericsson', role: 'Software Engineer', url: 'https://www.linkedin.com/jobs/search/?keywords=software%20engineer%20ericsson&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-ericsson-remote' },
+                { company: 'Tink', role: 'Frontend Engineer', url: 'https://www.linkedin.com/jobs/search/?keywords=frontend%20engineer%20tink&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-tink-1' },
+                { company: 'Trustly', role: 'Backend Developer', url: 'https://www.linkedin.com/jobs/search/?keywords=backend%20developer%20trustly&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-trustly-1' },
+                { company: 'Epidemic Sound', role: 'Frontend Developer', url: 'https://www.linkedin.com/jobs/search/?keywords=frontend%20developer%20epidemic&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-epidemic-1' },
+                { company: 'Northmill', role: 'Full Stack Developer', url: 'https://www.linkedin.com/jobs/search/?keywords=full%20stack%20developer%20northmill&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-northmill-1' },
+                { company: 'Avanza Bank', role: 'Frontend Developer', url: 'https://www.linkedin.com/jobs/search/?keywords=frontend%20developer%20avanza&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-avanza-1' },
+                
+                // Indeed - Remote Sverige
+                { company: 'Fortnox', role: 'Cloud Developer', url: 'https://se.indeed.com/jobs?q=cloud+developer+fortnox&l=Sverige&remotejob=032b3046-06a3-4876-8dfd-474eb5e7ed11', source: 'Indeed', jobId: 'indeed-fortnox-1' },
+                { company: 'Visma', role: '.NET Developer', url: 'https://se.indeed.com/jobs?q=.net+developer+visma&l=Sverige&remotejob=032b3046-06a3-4876-8dfd-474eb5e7ed11', source: 'Indeed', jobId: 'indeed-visma-1' },
+                { company: 'Lime Technologies', role: 'Full Stack Developer', url: 'https://se.indeed.com/jobs?q=fullstack+developer+lime&l=Sverige&remotejob=032b3046-06a3-4876-8dfd-474eb5e7ed11', source: 'Indeed', jobId: 'indeed-lime-1' },
+                { company: 'Upsales', role: 'React Developer', url: 'https://se.indeed.com/jobs?q=react+developer+upsales&l=Sverige&remotejob=032b3046-06a3-4876-8dfd-474eb5e7ed11', source: 'Indeed', jobId: 'indeed-upsales-1' },
+                { company: 'Mathem', role: 'Backend Developer', url: 'https://se.indeed.com/jobs?q=backend+developer+mathem&l=Sverige&remotejob=032b3046-06a3-4876-8dfd-474eb5e7ed11', source: 'Indeed', jobId: 'indeed-mathem-1' },
+                { company: 'Webhallen', role: 'E-commerce Developer', url: 'https://se.indeed.com/jobs?q=ecommerce+developer+webhallen&l=Sverige&remotejob=032b3046-06a3-4876-8dfd-474eb5e7ed11', source: 'Indeed', jobId: 'indeed-webhallen-1' },
+                { company: 'CDON', role: 'Full Stack Developer', url: 'https://se.indeed.com/jobs?q=fullstack+developer+cdon&l=Sverige&remotejob=032b3046-06a3-4876-8dfd-474eb5e7ed11', source: 'Indeed', jobId: 'indeed-cdon-1' },
+                { company: 'iZettle', role: 'iOS Developer', url: 'https://se.indeed.com/jobs?q=ios+developer+izettle&l=Sverige&remotejob=032b3046-06a3-4876-8dfd-474eb5e7ed11', source: 'Indeed', jobId: 'indeed-izettle-1' },
+                
+                // Platsbanken - Remote i hela Sverige
+                { company: 'TietoEVRY', role: 'Cloud Engineer', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=cloud+engineer&exp=4', source: 'Platsbanken', jobId: 'pb-tietoevry-1' },
+                { company: 'CGI Sverige', role: 'Java Konsult', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=java+konsult&exp=4', source: 'Platsbanken', jobId: 'pb-cgi-1' },
+                { company: 'Accenture', role: 'DevOps Specialist', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=devops&exp=4', source: 'Platsbanken', jobId: 'pb-accenture-1' },
+                { company: 'Netlight', role: 'Fullstack Consultant', url: 'https://arbetsformedlingen.se/platsbanken/annonser?q=fullstack+konsult&exp=4', source: 'Platsbanken', jobId: 'pb-netlight-1' },
+                
+                // Gaming - LinkedIn
+                { company: 'Sharkmob', role: 'Gameplay Programmer', url: 'https://www.linkedin.com/jobs/search/?keywords=gameplay%20programmer%20sharkmob&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-sharkmob-1' },
+                { company: 'Paradox Interactive', role: 'Game Programmer', url: 'https://www.linkedin.com/jobs/search/?keywords=game%20programmer%20paradox&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-paradox-1' },
+                { company: 'Embark Studios', role: 'Engine Programmer', url: 'https://www.linkedin.com/jobs/search/?keywords=engine%20programmer%20embark&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-embark-1' },
+                { company: 'Starbreeze', role: 'Graphics Programmer', url: 'https://www.linkedin.com/jobs/search/?keywords=graphics%20programmer%20starbreeze&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-starbreeze-1' },
+                
+                // Telecom - LinkedIn
+                { company: 'Telia', role: 'Cloud Architect', url: 'https://www.linkedin.com/jobs/search/?keywords=cloud%20architect%20telia&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-telia-1' },
+                { company: 'Telenor', role: 'Backend Developer', url: 'https://www.linkedin.com/jobs/search/?keywords=backend%20developer%20telenor&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-telenor-1' },
+                { company: 'Axis Communications', role: 'Embedded Developer', url: 'https://www.linkedin.com/jobs/search/?keywords=embedded%20developer%20axis&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-axis-1' },
+                
+                // Startups - LinkedIn
+                { company: 'Karma', role: 'Mobile Developer', url: 'https://www.linkedin.com/jobs/search/?keywords=mobile%20developer%20karma&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-karma-1' },
+                { company: 'Einride', role: 'Autonomy Engineer', url: 'https://www.linkedin.com/jobs/search/?keywords=autonomy%20engineer%20einride&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-einride-1' },
+                { company: 'Zimpler', role: 'Backend Engineer', url: 'https://www.linkedin.com/jobs/search/?keywords=backend%20engineer%20zimpler&location=Sweden&f_WT=2', source: 'LinkedIn', jobId: 'linkedin-zimpler-1' }
+            ];
+        }
+
+        function renderJobs(type, jobs) {
+            const containerId = type === 'dalarna' ? 'dalarna-jobs' : 'remote-jobs';
+            const countId = type === 'dalarna' ? 'dalarna-count' : 'remote-count';
+            
+            document.getElementById(countId).textContent = jobs.length;
+            
+            const html = jobs.map(job => `
+                <div class="job-card" onclick="fillForm('${job.company.replace(/'/g, "\\'")}', '${job.role.replace(/'/g, "\\'")}', '${job.source}')">
+                    <div class="job-company">${job.company}</div>
+                    <div class="job-role">${job.role}</div>
+                    <div class="job-footer">
+                        <span class="job-source">${type === 'dalarna' ? job.location : '🏠 Remote'}</span>
+                        <a href="${job.url}" target="_blank" class="job-link" onclick="event.stopPropagation()">Ansök →</a>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById(containerId).innerHTML = html;
+        }
+
+        function sortJobs(type, sortBy) {
+            const jobs = type === 'dalarna' ? [...allDalarnaJobs] : [...allRemoteJobs];
+            const section = event.target.closest('.recommendation-section');
+            const buttons = section.querySelectorAll('.sort-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const sorted = jobs.sort((a, b) => {
+                if (sortBy === 'company') return a.company.localeCompare(b.company, 'sv');
+                if (sortBy === 'role') return a.role.localeCompare(b.role, 'sv');
+                if (sortBy === 'location' && type === 'dalarna') return a.location.localeCompare(b.location, 'sv');
+                return 0;
+            });
+
+            renderJobs(type, sorted);
+        }
+
+        function fillForm(company, role, source) {
+            document.getElementById('companyName').value = company;
+            document.getElementById('roleTitle').value = role;
+            document.getElementById('source').value = source;
+            showAlert('✅ Formuläret ifyllt! Välj status och klicka "Lägg till"', 'success');
+        }
+
+        function showAlert(message, type) {
+            document.getElementById('alert-container').innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => { document.getElementById('alert-container').innerHTML = ''; }, 4000);
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch(`${API_BASE}/applications/stats`);
+                const data = await res.json();
+                const names = { 'Sent': 'Skickade', 'Interview': 'Intervjuer', 'Rejected': 'Avslag', 'Offer': 'Erbjudanden' };
+                const html = Object.entries(data.countPerStatus).map(([status, count]) => `
+                    <div class="stat-card">
+                        <div class="stat-number">${count}</div>
+                        <div class="stat-label">${names[status]}</div>
+                    </div>
+                `).join('');
+                document.getElementById('stats-container').innerHTML = html;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function loadApplications() {
+            try {
+                const res = await fetch(`${API_BASE}/applications?pageSize=50`);
+                const data = await res.json();
+                const statusNames = ['Skickad', 'Intervju', 'Avslag', 'Erbjudande'];
+                const statusClasses = ['sent', 'interview', 'rejected', 'offer'];
+                const html = data.items.map(app => `
+                    <div class="application-item">
+                        <div class="application-header">
+                            <div>
+                                <div class="application-company">${app.companyName}</div>
+                                <div class="application-role">${app.roleTitle}</div>
+                            </div>
+                            <span class="status-badge status-${statusClasses[app.status]}">${statusNames[app.status]}</span>
+                        </div>
+                        <div class="application-meta">
+                            <span>📍 ${app.source}</span>
+                            <span>📅 ${new Date(app.appliedDate).toLocaleDateString('sv-SE')}</span>
+                        </div>
+                        <div class="application-actions">
+                            ${[0,1,2,3].filter(s => s !== app.status).map(s => 
+                                `<button class="btn-secondary" onclick="updateStatus(${app.id}, ${s})">${statusNames[s]}</button>`
+                            ).join('')}
+                            <button class="btn-danger" onclick="deleteApplication(${app.id})">Radera</button>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('applications-list').innerHTML = html || '<div class="loading">Inga ansökningar ännu</div>';
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function updateStatus(id, newStatus) {
+            try {
+                await fetch(`${API_BASE}/applications/${id}/status?newStatus=${newStatus}`, { method: 'PUT' });
+                showAlert('✅ Status uppdaterad!', 'success');
+                loadStats();
+                loadApplications();
+            } catch (e) {
+                showAlert('❌ Kunde inte uppdatera status', 'error');
+            }
+        }
+
+        async function deleteApplication(id) {
+            if (!confirm('Är du säker på att du vill radera denna ansökan?')) return;
+            try {
+                await fetch(`${API_BASE}/applications/${id}`, { method: 'DELETE' });
+                showAlert('✅ Ansökan raderad!', 'success');
+                loadStats();
+                loadApplications();
+            } catch (e) {
+                showAlert('❌ Kunde inte radera ansökan', 'error');
+            }
+        }
+
+        document.getElementById('application-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                companyName: document.getElementById('companyName').value,
+                roleTitle: document.getElementById('roleTitle').value,
+                source: document.getElementById('source').value,
+                status: parseInt(document.getElementById('status').value)
+            };
+
+            try {
+                await fetch(`${API_BASE}/applications`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                showAlert('✅ Ansökan tillagd!', 'success');
+                e.target.reset();
+                document.getElementById('source').value = 'LinkedIn';
+                loadStats();
+                loadApplications();
+            } catch (e) {
+                showAlert('❌ Kunde inte lägga till ansökan', 'error');
+            }
+        });
+
+        loadRecommendations();
+        loadStats();
+        loadApplications();
+
+        // Refresh jobs function
+        async function refreshJobs() {
+            const prevDalarnaCount = allDalarnaJobs.length;
+            const prevRemoteCount = allRemoteJobs.length;
+            
+            await loadRecommendations();
+            
+            const newDalarnaJobs = allDalarnaJobs.length - prevDalarnaCount;
+            const newRemoteJobs = allRemoteJobs.length - prevRemoteCount;
+            
+            if (newDalarnaJobs > 0 || newRemoteJobs > 0) {
+                showAlert(`🔔 ${newDalarnaJobs} nya Dalarna-jobb och ${newRemoteJobs} nya remote-jobb hittades!`, 'success');
+            } else {
+                showAlert('✅ Inga nya jobb just nu. Uppdaterat!', 'success');
+            }
+        }
+
+        // Auto-refresh every 10 minutes
+        setInterval(async () => {
+            const before = allDalarnaJobs.length + allRemoteJobs.length;
+            await loadRecommendations();
+            const after = allDalarnaJobs.length + allRemoteJobs.length;
+            
+            if (after > before) {
+                const newCount = after - before;
+                showAlert(`🔔 ${newCount} nya jobb hittades automatiskt!`, 'success');
+            }
+        }, 10 * 60 * 1000); // 10 minutes
+    </script>
+</body>
+</html>

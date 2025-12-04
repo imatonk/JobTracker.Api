@@ -1,0 +1,257 @@
+/* JobTracker API - Custom Swagger Styling */
+
+:root {
+    --primary-color: #6366f1;
+    --secondary-color: #8b5cf6;
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --dark-bg: #1e293b;
+    --light-bg: #f8fafc;
+}
+
+/* Topbar styling */
+.topbar {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+    border-bottom: 3px solid var(--secondary-color);
+    padding: 15px 0 !important;
+}
+
+.topbar-wrapper img {
+    filter: brightness(0) invert(1);
+}
+
+.topbar .download-url-wrapper {
+    display: none;
+}
+
+/* Title styling */
+.topbar .link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.topbar .link span {
+    color: white !important;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+/* Info section */
+.information-container {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    padding: 40px 20px;
+    margin: 0;
+    border-radius: 0;
+}
+
+.information-container .info {
+    margin: 0 auto;
+    max-width: 1200px;
+}
+
+.information-container .info .title {
+    color: white !important;
+    font-size: 42px !important;
+    font-weight: 800 !important;
+    margin-bottom: 10px !important;
+}
+
+.information-container .info .description {
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-size: 18px !important;
+    line-height: 1.6 !important;
+}
+
+.information-container .info a {
+    color: white !important;
+    text-decoration: underline;
+}
+
+/* Operations styling */
+.opblock {
+    border-radius: 8px !important;
+    margin-bottom: 15px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+    overflow: hidden;
+}
+
+.opblock.opblock-get {
+    border-left: 4px solid var(--primary-color) !important;
+}
+
+.opblock.opblock-post {
+    border-left: 4px solid var(--success-color) !important;
+}
+
+.opblock.opblock-put {
+    border-left: 4px solid #f59e0b !important;
+}
+
+.opblock.opblock-delete {
+    border-left: 4px solid var(--danger-color) !important;
+}
+
+.opblock-summary-method {
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+    min-width: 80px;
+    text-align: center;
+}
+
+.opblock-summary-path {
+    font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+    font-weight: 600;
+    color: #334155;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn.execute {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    padding: 10px 30px !important;
+}
+
+.btn.execute:hover {
+    background-color: var(--secondary-color) !important;
+    border-color: var(--secondary-color) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3) !important;
+}
+
+.btn.cancel {
+    border-color: #e2e8f0 !important;
+}
+
+/* Response section */
+.responses-wrapper {
+    padding: 20px;
+    background-color: var(--light-bg);
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.response {
+    border-radius: 6px !important;
+    border: 1px solid #e2e8f0 !important;
+}
+
+.response .response-col_status {
+    font-weight: 700;
+}
+
+/* Models section */
+.model-box {
+    background-color: var(--light-bg) !important;
+    border-radius: 8px !important;
+    border: 1px solid #e2e8f0 !important;
+}
+
+.model-title {
+    font-weight: 700 !important;
+    color: #1e293b !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary-color);
+}
+
+/* Scheme container */
+.scheme-container {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    margin: 20px 0;
+}
+
+/* Parameters */
+.parameters {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    padding: 15px !important;
+    background-color: white !important;
+}
+
+.parameter__name {
+    font-weight: 700 !important;
+    color: var(--primary-color) !important;
+}
+
+.parameter__type {
+    color: var(--success-color) !important;
+    font-weight: 600 !important;
+}
+
+/* Try it out button */
+.try-out__btn {
+    background-color: transparent !important;
+    color: var(--primary-color) !important;
+    border: 2px solid var(--primary-color) !important;
+    font-weight: 600 !important;
+}
+
+.try-out__btn:hover {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+}
+
+/* Authorization */
+.auth-wrapper {
+    border-radius: 8px !important;
+    border: 1px solid #e2e8f0 !important;
+}
+
+.authorize {
+    background-color: var(--success-color) !important;
+    border-color: var(--success-color) !important;
+}
+
+/* Main content wrapper */
+.swagger-ui .wrapper {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Add subtle animations */
+.opblock-summary:hover {
+    background-color: #f8fafc !important;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.opblock {
+    animation: slideIn 0.3s ease;
+}

@@ -1,0 +1,44 @@
+# Build results
+bin/
+obj/
+*.user
+*.suo
+*.cache
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+
+# Visual Studio
+.vs/
+*.vsidx
+*.v2
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# .NET
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# NuGet
+*.nupkg
+*.snupkg
+**/packages/*
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
